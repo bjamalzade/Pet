@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pet B2B Order System</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    .product { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; }
+    img { width: 80px; height: 80px; object-fit: cover; }
+    input { width: 60px; }
+    .filters { margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+
+<h2>Pet B2B Ordering Portal</h2>
+
+<!-- LOGIN (simple simulation) -->
+<div>
+  <input id="clientName" placeholder="Client Name">
+  <button onclick="login()">Login</button>
+</div>
+
+<hr>
+
+<!-- FILTERS -->
+<div class="filters">
+  <select id="filterAnimal" onchange="renderProducts()">
+    <option value="">All Animals</option>
+    <option value="Dog">Dog</option>
+    <option value="Cat">Cat</option>
+  </select>
+
+  <select id="filterSterilised" onchange="renderProducts()">
+    <option value="">Sterilised?</option>
+    <option value="Yes">Yes</option>
+    <option value="No">No</option>
+  </select>
+</div>
+
+<!-- PRODUCTS -->
+<div id="products"></div>
+
+<button onclick="submitOrder()">Submit Order</button>
+
+<hr>
+
+<h3>Order Output</h3>
+<pre id="output"></pre>
+
+<script>
+let client = "";
+
+// SAMPLE PRODUCTS (you will replace this)
+const products = [
+  {name:"Kraftia Salmon", animal:"Dog", sterilised:"No", price:25},
+  {name:"Kraftia Sterilised Cat", animal:"Cat", sterilised:"Yes", price:10},
+  {name:"Kraftia Puppy", animal:"Dog", sterilised:"No", price:18}
+];
+
+let order = {};
+
+function login(){
+  client = document.getElementById("clientName").value;
+  alert("Welcome " + client);
+}
+
+function renderProducts(){
+  const animal = document.getElementById("filterAnimal").value;
+  const sterilised = document.getElementById("filterSterilised").value;
+
+  let html = "";
+
+  products.forEach((p, i) => {
+
+    if(animal && p.animal !== animal) return;
+    if(sterilised && p.sterilised !== sterilised) return;
+
+    html += `
+      <div class="product">
+        <b>${p.name}</b><br>
+        Animal: ${p.animal} | Sterilised: ${p.sterilised}<br>
+        Price: $${p.price}<br>
+        Qty: <input type="number" min="0" onchange="setQty(${i}, this.value)">
+      </div>
+    `;
+  });
+
+  document.getElementById("products").innerHTML = html;
+}
+
+function setQty(index, qty){
+  order[index] = qty;
+}
+
+function submitOrder(){
+  let result = "CLIENT: " + client + "\n\nORDER:\n";
+
+  products.forEach((p,i)=>{
+    if(order[i] && order[i] > 0){
+      result += `${p.name} x ${order[i]} = $${p.price * order[i]}\n`;
+    }
+  });
+
+  document.getElementById("output").innerText = result;
+}
+
+renderProducts();
+</script>
+
+</body>
+</html>
